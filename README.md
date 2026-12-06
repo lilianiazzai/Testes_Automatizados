@@ -18,6 +18,20 @@ Rastreabilidade (teste automatizado → caso da Entrega 1 ou requisito): [`docs/
 - Portas padrão que os testes assumem: **API em `http://localhost:8081/api/v1`** e **frontend em `http://localhost:3000`**.
   Se as suas forem outras, veja a seção 5.
 
+## Sistema sob teste e ajustes de ambiente
+
+O sistema não faz parte deste repositório. Clone o original no commit usado na Entrega 1:
+
+```powershell
+git clone https://github.com/RameshMF/ReactJS-Spring-Boot-CRUD-Full-Stack-App
+cd ReactJS-Spring-Boot-CRUD-Full-Stack-App
+git checkout 394c537
+```
+
+Ajustes de ambiente feitos na Entrega 1 (sem alterar regras de negócio, ver Seção 2.5 do relatório da Entrega 1):
+backend na porta **8081** (a 8080 estava ocupada); a URL da API no frontend passou a aceitar a variável de ambiente
+`REACT_APP_API_URL`; e a URL JDBC recebeu `allowPublicKeyRetrieval=true`, exigido pelo MySQL 8.
+
 ## 2. Instalação (PowerShell, na pasta deste projeto)
 
 ```powershell
@@ -72,7 +86,7 @@ Para ver os bugs como falhas "vermelhas" no relatório (como no quadro de reprov
 pytest tests/api --runxfail
 ```
 
-Resultado esperado no sistema sem correções: **API** 9 passed + 6 xfailed; **UI** 6 passed + 4 xfailed.
+Resultado esperado no sistema sem correções: **API** 9 passed + 6 xfailed; **UI** 5 passed + 5 xfailed.
 
 ## 5. Configuração
 
@@ -95,32 +109,50 @@ Para a entrega, anexe os dois HTML e algumas capturas do terminal e da pasta de 
 ## 7. Problemas comuns
 
 - **"Backend indisponível" / "Frontend indisponível"**: o sistema não está no ar ou está em outra porta (seção 5).
-- **Muitos `failed` na UI (não xfailed)**: provavelmente o frontend não está apontando para o backend certo (`REACT_APP_API_URL`).
+- **Teste de UI aborta com "frontend NÃO mostra os dados do backend"** (ou vários `failed` na UI): o React não está falando com o backend. Defina `REACT_APP_API_URL` **no mesmo terminal** em que roda `npm start` (variáveis só são lidas na inicialização; pare e suba de novo) e confira o Console do navegador (F12) em busca de `Network Error`, `ERR_CONNECTION_REFUSED` ou CORS.
 - **`python` não encontrado**: instale pelo Microsoft Store ou python.org e marque *Add to PATH*.
 - **Porta ocupada**: use outra porta e ajuste conforme a seção 5.
+
+## Evidência de execução
+
+Última execução completa contra o sistema real (backend 8081, frontend 3000, MySQL 8), sem correções nos bugs da Entrega 1:
+
+| Suíte | Total | Passed | XFailed (bug conhecido) | Failed inesperado | Relatório |
+|---|---|---|---|---|---|
+| API | 15 | 9 | 6 | 0 | `reports/api/report.html`, `reports/api/junit.xml` |
+| UI | 10 | 5 | 5 | 0 | `reports/ui/report.html`, `reports/ui/junit.xml`, `reports/ui/artifacts/` (screenshots) |
+
+O resultado de cada teste está nos relatórios HTML. Os 11 `xfailed` correspondem aos casos "Reprovado" da Entrega 1
+(BUG-01 a BUG-07); a correspondência está em [`docs/rastreabilidade.md`](docs/rastreabilidade.md).
+
+## Extras
+
+| Item extra | Onde está |
+|---|---|
+| Os 15 casos manuais da Entrega 1 estão todos automatizados (o mínimo pedido era 3 fluxos de UI e 5 operações de API) | `docs/rastreabilidade.md` (seção "Cobertura dos 15 casos manuais") |
+| Defeitos conhecidos (BUG-01 a BUG-07) marcados com `xfail`, com modo `--runxfail` para vê-los como falhas | `tests/api/test_employees_api.py`, `tests/ui/test_employees_ui.py`; uso na seção 4 deste README |
+| Rastreabilidade gravada dentro do JUnit XML (propriedade `rastreabilidade` de cada teste), além da tabela | `conftest.py`, `reports/*/junit.xml` |
+| Verificação automática do ambiente antes de testar (backend no ar, frontend realmente conectado ao backend) | `conftest.py`, `tests/ui/conftest.py` |
+| Limpeza automática dos dados criados por cada teste, deixando o banco como estava | `conftest.py` (fixture `limpar_registros_criados`) |
+| Dados de teste aleatórios e únicos, sem depender de banco vazio ou de ordem de execução | `helpers.py` |
+| Screenshot de todos os testes de UI e vídeo dos que falham | `reports/ui/artifacts/` |
+| Script que executa as duas suítes e gera todos os relatórios | `run_all.ps1` |
+| Testes de API cobrindo 404 em GET, PUT e DELETE e validação de limites (mínimo e máximo+1) | `tests/api/test_employees_api.py` |
 
 ## Estrutura
 
 ```
 ems-tests/
-│
-├── tests/
-│   ├── api/
-│   │   └── test_employees_api.py
-│   │
-│   └── ui/
-│       └── test_employees_ui.py
-│
-├── reports/
-│   ├── api/
-│   │   └── report.html
-│   │
-│   └── ui/
-│       └── report.html
-│
+├── README.md
 ├── requirements.txt
 ├── pytest.ini
+├── conftest.py          # checagem do ambiente, limpeza de dados e rastreabilidade
+├── helpers.py           # URLs, geração de dados únicos, chamadas auxiliares à API
 ├── run_all.ps1
-├── README.md
-└── .gitignore
+├── .gitignore
+├── docs/rastreabilidade.md
+├── reports/             # evidência de execução (gerada pelos testes e versionada)
+└── tests/
+    ├── api/test_employees_api.py
+    └── ui/ (conftest.py, test_employees_ui.py)
 ```
