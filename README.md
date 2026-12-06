@@ -143,16 +143,24 @@ O resultado de cada teste está nos relatórios HTML. Os 11 `xfailed` correspond
 
 ```
 ems-tests/
-├── README.md
+│
+├── tests/
+│   ├── api/
+│   │   └── test_employees_api.py
+│   │
+│   └── ui/
+│       └── test_employees_ui.py
+│
+├── reports/
+│   ├── api/
+│   │   └── report.html
+│   │
+│   └── ui/
+│       └── report.html
+│
 ├── requirements.txt
 ├── pytest.ini
-├── conftest.py          # checagem do ambiente, limpeza de dados e rastreabilidade
-├── helpers.py           # URLs, geração de dados únicos, chamadas auxiliares à API
 ├── run_all.ps1
-├── .gitignore
-├── docs/rastreabilidade.md
-├── reports/             # evidência de execução (gerada pelos testes e versionada)
-└── tests/
-    ├── api/test_employees_api.py
-    └── ui/ (conftest.py, test_employees_ui.py)
+├── README.md
+└── .gitignore
 ```
