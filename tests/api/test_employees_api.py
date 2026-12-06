@@ -1,12 +1,3 @@
-"""Testes de API (pytest + requests) do Employee Management System.
-
-Convenção:
-- @pytest.mark.trace(...) liga o teste ao caso manual da Entrega 1 (CT-xx) ou ao requisito (RFxx).
-- @pytest.mark.xfail(reason="BUG-xx") marca um defeito JÁ CONHECIDO da Entrega 1.
-  O teste afirma o comportamento CORRETO; enquanto o bug existir ele aparece como
-  'xfailed' (bug confirmado). Se alguém corrigir o bug, vira 'XPASS'.
-  Rode com --runxfail para ver esses testes como FAILED (equivale a 'Reprovado').
-"""
 import pytest
 import requests
 
