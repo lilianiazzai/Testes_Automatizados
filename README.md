@@ -158,6 +158,9 @@ ems-tests/
 │   └── ui/
 │       └── report.html
 │
+│├── docs/
+│   ├── rastreabilidade.md
+│
 ├── requirements.txt
 ├── pytest.ini
 ├── run_all.ps1
